@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafi Adehanafi — Crypto Market Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #040810;
+    --bg-secondary: #070e1a;
+    --bg-card: #0a1220;
+    --bg-card2: #0d1628;
+    --border: #0f2040;
+    --border-bright: #1a3a6a;
+    --blue-core: #0066ff;
+    --blue-bright: #1a8cff;
+    --blue-glow: #004db3;
+    --blue-dim: #0a2a5c;
+    --cyan: #00d4ff;
+    --cyan-dim: #0077aa;
+    --green: #00e676;
+    --green-dim: #004d26;
+    --red: #ff3d5a;
+    --text-primary: #e8f0ff;
+    --text-secondary: #7a9bc0;
+    --text-muted: #3d5a80;
+    --grid-line: rgba(0, 102, 255, 0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--blue-bright);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+    box-shadow: 0 0 10px var(--blue-bright);
+  }
+  .cursor-ring {
+    width: 28px; height: 28px;
+    border: 1px solid rgba(26,140,255,0.5);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* Scanline effect */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 1;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(4,8,16,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .nav-logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--blue-bright);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .nav-logo::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .nav-links {
+    display: flex; gap: 6px; list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+
+  .nav-links a:hover {
+    color: var(--blue-bright);
+    border-color: var(--border-bright);
+    background: rgba(0,102,255,0.08);
+  }
+
+  /* TICKER BAR */
+  .ticker-bar {
+    position: fixed; top: 60px; left: 0; right: 0; z-index: 99;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    height: 32px;
+    overflow: hidden;
+    display: flex; align-items: center;
+  }
+
+  .ticker-inner {
+    display: flex; gap: 0;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 0 24px;
+    border-right: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+    color: var(--text-secondary);
+  }
+
+  .ticker-item .coin { color: var(--text-primary); font-weight: 600; }
+  .ticker-item .up { color: var(--green); }
+  .ticker-item .down { color: var(--red); }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 2; }
+
+  /* HERO */
+  #home {
+    min-height: 100vh;
+    padding: 120px 40px 80px;
+    display: flex; align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,102,255,0.12) 0%, transparent 70%);
+    top: 50%; left: 55%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--blue-bright);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .hero-label::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--blue-bright);
+  }
+
+  h1.hero-name {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  h1.hero-name span {
+    color: var(--blue-bright);
+    display: block;
+  }
+
+  .hero-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .hero-role::after {
+    content: '_';
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 460px;
+    margin-bottom: 36px;
+  }
+
+  .hero-stats {
+    display: flex; gap: 24px; margin-bottom: 36px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue-bright), transparent);
+  }
+
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--blue-bright);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .hero-btns {
+    display: flex; gap: 12px; flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--blue-core);
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: none;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.4s;
+  }
+
+  .btn-primary:hover { background: var(--blue-bright); box-shadow: 0 0 20px rgba(0,102,255,0.5); }
+  .btn-primary:hover::before { transform: translateX(100%); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-bright);
+    padding: 12px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: none;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover {
+    color: var(--blue-bright);
+    border-color: var(--blue-bright);
+    background: rgba(0,102,255,0.08);
+  }
+
+  /* Hero chart mockup */
+  .hero-chart {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .chart-pair {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .chart-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+  }
+
+  .chart-price .price { color: var(--text-primary); }
+  .chart-price .change { color: var(--green); font-size: 11px; margin-left: 6px; }
+
+  .chart-timeframes {
+    display: flex; gap: 4px; margin-bottom: 12px;
+  }
+
+  .tf {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    cursor: none;
+    transition: all 0.15s;
+  }
+
+  .tf.active {
+    background: rgba(0,102,255,0.2);
+    border-color: var(--blue-core);
+    color: var(--blue-bright);
+  }
+
+  svg.chart-svg { width: 100%; }
+
+  .chart-indicators {
+    display: flex; gap: 16px; margin-top: 12px;
+  }
+
+  .ind {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    display: flex; align-items: center; gap: 5px;
+    color: var(--text-muted);
+  }
+
+  .ind-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  /* SECTION WRAPPER */
+  .section-wrap {
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    padding: 80px 40px;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--blue-bright);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--blue-bright);
+  }
+
+  h2.section-title {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+
+  h2.section-title span { color: var(--blue-bright); }
+
+  .section-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 560px;
+    margin-bottom: 48px;
+  }
+
+  /* ABOUT */
+  #about { background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;
+  }
+
+  .about-terminal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: #0a1220;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .t-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .t-red { background: #ff5f56; }
+  .t-yellow { background: #ffbd2e; }
+  .t-green { background: #27c93f; }
+
+  .terminal-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-left: auto;
+    margin-right: auto;
+    letter-spacing: 1px;
+  }
+
+  .terminal-body {
+    padding: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 2;
+  }
+
+  .t-line { display: flex; gap: 8px; }
+  .t-prompt { color: var(--blue-bright); }
+  .t-cmd { color: var(--cyan); }
+  .t-out { color: var(--text-secondary); padding-left: 16px; }
+  .t-key { color: var(--text-muted); }
+  .t-val { color: var(--green); }
+  .t-blank { height: 8px; }
+
+  .about-info { display: flex; flex-direction: column; gap: 20px; }
+
+  .info-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue-core);
+    border-radius: 4px;
+    padding: 16px 20px;
+  }
+
+  .info-block h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--blue-bright);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .info-block p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  /* SKILLS */
+  #skills { }
+
+  .skills-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+
+  .skill-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: none;
+  }
+
+  .skill-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(0,102,255,0.1) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .skill-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .skill-card:hover::after { opacity: 1; }
+
+  .skill-icon {
+    font-size: 28px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .skill-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+  }
+
+  .skill-card p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .skill-bar-wrap {
+    margin-top: 14px;
+    background: var(--bg-secondary);
+    border-radius: 99px;
+    height: 3px;
+    overflow: hidden;
+  }
+
+  .skill-bar {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--blue-core), var(--cyan));
+    position: relative;
+  }
+
+  /* PORTFOLIO / MARKET ANALYSIS */
+  #portfolio { background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .analysis-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+
+  .analysis-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: all 0.3s;
+    cursor: none;
+  }
+
+  .analysis-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+  }
+
+  .card-chart {
+    height: 120px;
+    background: var(--bg-card2);
+    position: relative;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  .card-chart svg { width: 100%; height: 100%; }
+
+  .card-badge {
+    position: absolute; top: 10px; right: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .badge-bull { background: rgba(0,230,118,0.15); color: var(--green); border: 1px solid rgba(0,230,118,0.3); }
+  .badge-bear { background: rgba(255,61,90,0.15); color: var(--red); border: 1px solid rgba(255,61,90,0.3); }
+  .badge-neutral { background: rgba(0,212,255,0.1); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+
+  .card-body { padding: 16px; }
+
+  .card-coin {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .card-coin .tag {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card-body p {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+
+  .card-meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+
+  .meta-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  /* LEARN CRYPTO */
+  #learn { }
+
+  .learn-grid {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: start;
+  }
+
+  .learn-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .learn-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    cursor: none;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 16px;
+  }
+
+  .learn-item:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-card2);
+  }
+
+  .learn-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--blue-dim);
+    min-width: 28px;
+    font-weight: 700;
+  }
+
+  .learn-item.active .learn-num { color: var(--blue-bright); }
+
+  .learn-text { flex: 1; }
+  .learn-text h4 { font-size: 13px; color: var(--text-primary); margin-bottom: 2px; }
+  .learn-text p { font-size: 11px; color: var(--text-muted); }
+
+  .learn-arrow {
+    font-size: 14px; color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .learn-item:hover .learn-arrow { color: var(--blue-bright); transform: translateX(4px); }
+
+  .learn-preview {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    position: sticky; top: 100px;
+  }
+
+  .preview-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--blue-bright);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .preview-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .preview-body {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+
+  /* COMMUNITY */
+  #community { background: var(--bg-secondary); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+
+  .community-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+
+  .community-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+    transition: all 0.3s;
+  }
+
+  .community-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-bright);
+  }
+
+  .community-card .cc-icon {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .community-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+  }
+
+  .community-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .comm-btn {
+    display: inline-block;
+    padding: 10px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all 0.2s;
+    cursor: none;
+  }
+
+  .comm-tele { background: rgba(0,136,204,0.2); color: #29B6F6; border: 1px solid rgba(41,182,246,0.3); }
+  .comm-tele:hover { background: rgba(0,136,204,0.35); box-shadow: 0 0 16px rgba(41,182,246,0.2); }
+  .comm-discord { background: rgba(88,101,242,0.2); color: #7289DA; border: 1px solid rgba(114,137,218,0.3); }
+  .comm-discord:hover { background: rgba(88,101,242,0.35); box-shadow: 0 0 16px rgba(114,137,218,0.2); }
+
+  /* CONTACT */
+  #contact { }
+
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;
+  }
+
+  .contact-info { display: flex; flex-direction: column; gap: 16px; }
+
+  .contact-item {
+    display: flex; gap: 16px; align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: none;
+  }
+
+  .contact-item:hover { border-color: var(--border-bright); background: var(--bg-card2); }
+
+  .contact-icon {
+    width: 38px; height: 38px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .contact-item-text { flex: 1; }
+  .contact-item-text .c-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: block; margin-bottom: 2px;
+  }
+  .contact-item-text .c-val {
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .schedule-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .schedule-box h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .schedule-box p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .schedule-items { display: flex; flex-direction: column; gap: 10px; }
+
+  .sch-item {
+    display: flex; gap: 12px; align-items: center;
+    padding: 10px 14px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+
+  .sch-day {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--blue-bright);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    min-width: 60px;
+  }
+
+  .sch-content {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    position: relative; z-index: 2;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .footer-left {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .footer-right {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .footer-right span { color: var(--blue-bright); }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate { animation: fadeInUp 0.6s ease forwards; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .hero-content, .about-grid, .learn-grid, .contact-grid, .community-grid { grid-template-columns: 1fr; }
+    .skills-grid, .analysis-grid { grid-template-columns: 1fr 1fr; }
+    .section-wrap { padding: 60px 20px; }
+    #home { padding: 100px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">RAFI.RA — LIVE</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#portfolio">Market Analysis</a></li>
+    <li><a href="#learn">Learn Crypto</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#community">Community</a></li>
+  </ul>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner" id="ticker">
+    <div class="ticker-item"><span class="coin">BTC/USDT</span> <span>$67,420</span> <span class="up">▲ +2.34%</span></div>
+    <div class="ticker-item"><span class="coin">ETH/USDT</span> <span>$3,540</span> <span class="up">▲ +1.87%</span></div>
+    <div class="ticker-item"><span class="coin">SOL/USDT</span> <span>$182.40</span> <span class="down">▼ -0.65%</span></div>
+    <div class="ticker-item"><span class="coin">BNB/USDT</span> <span>$412.80</span> <span class="up">▲ +0.93%</span></div>
+    <div class="ticker-item"><span class="coin">ARB/USDT</span> <span>$1.24</span> <span class="up">▲ +3.21%</span></div>
+    <div class="ticker-item"><span class="coin">OP/USDT</span> <span>$2.87</span> <span class="down">▼ -1.10%</span></div>
+    <div class="ticker-item"><span class="coin">AVAX/USDT</span> <span>$38.90</span> <span class="up">▲ +4.50%</span></div>
+    <div class="ticker-item"><span class="coin">LINK/USDT</span> <span>$18.75</span> <span class="up">▲ +2.08%</span></div>
+    <div class="ticker-item"><span class="coin">BTC/USDT</span> <span>$67,420</span> <span class="up">▲ +2.34%</span></div>
+    <div class="ticker-item"><span class="coin">ETH/USDT</span> <span>$3,540</span> <span class="up">▲ +1.87%</span></div>
+    <div class="ticker-item"><span class="coin">SOL/USDT</span> <span>$182.40</span> <span class="down">▼ -0.65%</span></div>
+    <div class="ticker-item"><span class="coin">BNB/USDT</span> <span>$412.80</span> <span class="up">▲ +0.93%</span></div>
+    <div class="ticker-item"><span class="coin">ARB/USDT</span> <span>$1.24</span> <span class="up">▲ +3.21%</span></div>
+    <div class="ticker-item"><span class="coin">OP/USDT</span> <span>$2.87</span> <span class="down">▼ -1.10%</span></div>
+    <div class="ticker-item"><span class="coin">AVAX/USDT</span> <span>$38.90</span> <span class="up">▲ +4.50%</span></div>
+    <div class="ticker-item"><span class="coin">LINK/USDT</span> <span>$18.75</span> <span class="up">▲ +2.08%</span></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-content">
+    <div>
+      <div class="hero-label animate">Crypto Market Analyst</div>
+      <h1 class="hero-name animate delay-1">Rafi<span>Adehanafi</span></h1>
+      <div class="hero-role animate delay-2">Technical Analyst</div>
+      <p class="hero-desc animate delay-3">
+        Fokus pada <strong>technical analysis</strong> dan <strong>market structure</strong> untuk membantu trader dan investor memahami pergerakan pasar crypto secara lebih terstruktur dan objektif.
+      </p>
+      <div class="hero-stats animate delay-3">
+        <div class="stat-card">
+          <span class="stat-num">50+</span>
+          <span class="stat-label">Analisis</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">15+</span>
+          <span class="stat-label">Edukasi</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num">2+</span>
+          <span class="stat-label">Tahun Belajar</span>
+        </div>
+      </div>
+      <div class="hero-btns animate delay-4">
+        <a href="#portfolio" class="btn-primary">Lihat Analisis</a>
+        <a href="#community" class="btn-outline">Join Komunitas</a>
+      </div>
+    </div>
+
+    <!-- Chart mockup -->
+    <div class="hero-chart animate delay-2">
+      <div class="chart-header">
+        <span class="chart-pair">BTC / USDT</span>
+        <div class="chart-price">
+          <span class="price">$67,420.50</span>
+          <span class="change">▲ +2.34%</span>
+        </div>
+      </div>
+      <div class="chart-timeframes">
+        <span class="tf">15m</span><span class="tf">1H</span><span class="tf active">4H</span><span class="tf">1D</span><span class="tf">1W</span>
+      </div>
+      <!-- SVG Chart -->
+      <svg class="chart-svg" viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid lines -->
+        <line x1="0" y1="45" x2="400" y2="45" stroke="#0f2040" stroke-width="1"/>
+        <line x1="0" y1="90" x2="400" y2="90" stroke="#0f2040" stroke-width="1"/>
+        <line x1="0" y1="135" x2="400" y2="135" stroke="#0f2040" stroke-width="1"/>
+        <!-- Area fill -->
+        <defs>
+          <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0066ff" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#0066ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,140 L30,130 L60,120 L80,128 L100,110 L120,95 L140,105 L160,80 L180,90 L200,70 L220,82 L240,60 L260,45 L280,55 L300,40 L320,50 L340,35 L360,25 L380,30 L400,20 L400,180 L0,180 Z" fill="url(#chartGrad)"/>
+        <!-- Line -->
+        <path d="M0,140 L30,130 L60,120 L80,128 L100,110 L120,95 L140,105 L160,80 L180,90 L200,70 L220,82 L240,60 L260,45 L280,55 L300,40 L320,50 L340,35 L360,25 L380,30 L400,20" fill="none" stroke="#0066ff" stroke-width="2"/>
+        <!-- Support line -->
+        <line x1="0" y1="110" x2="400" y2="110" stroke="#00d4ff" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+        <text x="4" y="107" fill="#00d4ff" font-size="8" font-family="JetBrains Mono">Support</text>
+        <!-- Resistance line -->
+        <line x1="0" y1="40" x2="400" y2="40" stroke="#ff3d5a" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+        <text x="4" y="37" fill="#ff3d5a" font-size="8" font-family="JetBrains Mono">Resistance</text>
+        <!-- Current price dot -->
+        <circle cx="400" cy="20" r="4" fill="#0066ff" opacity="0.9"/>
+        <circle cx="400" cy="20" r="8" fill="none" stroke="#0066ff" stroke-width="1" opacity="0.4"/>
+      </svg>
+      <div class="chart-indicators">
+        <div class="ind"><div class="ind-dot" style="background:#0066ff"></div>EMA 20</div>
+        <div class="ind"><div class="ind-dot" style="background:#00d4ff"></div>EMA 50</div>
+        <div class="ind"><div class="ind-dot" style="background:#ff3d5a"></div>RSI (14)</div>
+        <div class="ind"><div class="ind-dot" style="background:#00e676"></div>MACD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-wrap">
+    <div class="section-label">Tentang Saya</div>
+    <h2 class="section-title">Who Is <span>Rafi?</span></h2>
+    <div class="about-grid">
+      <div class="about-terminal">
+        <div class="terminal-bar">
+          <div class="t-dot t-red"></div>
+          <div class="t-dot t-yellow"></div>
+          <div class="t-dot t-green"></div>
+          <div class="terminal-title">rafi@analyst ~ profile.sh</div>
+        </div>
+        <div class="terminal-body">
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">cat profile.json</span></div>
+          <div class="t-blank"></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"name"</span>: <span class="t-val">"Rafi Adehanafi"</span>,</span></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"status"</span>: <span class="t-val">"Mahasiswa S1 Manajemen"</span>,</span></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"semester"</span>: <span class="t-val">6</span>,</span></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"focus"</span>: <span class="t-val">"Crypto Markets"</span>,</span></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"specialty"</span>: <span class="t-val">"Technical Analysis"</span>,</span></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"learning_since"</span>: <span class="t-val">"2022"</span>,</span></div>
+          <div class="t-line"><span class="t-out"><span class="t-key">"open_to"</span>: <span class="t-val">"Collaboration"</span></span></div>
+          <div class="t-blank"></div>
+          <div class="t-line"><span class="t-prompt">$</span><span class="t-cmd">_</span></div>
+        </div>
+      </div>
+      <div class="about-info">
+        <div class="info-block">
+          <h4>Background</h4>
+          <p>Mahasiswa Manajemen semester 6 yang memilih jalur berbeda — mendalami dunia crypto market dan financial analysis secara otodidak sejak 2022.</p>
+        </div>
+        <div class="info-block">
+          <h4>Focus Area</h4>
+          <p>Spesialis dalam membaca market structure, price action, dan analisis teknikal. Percaya bahwa pemahaman mendalam tentang chart adalah kunci edge di pasar crypto.</p>
+        </div>
+        <div class="info-block">
+          <h4>Misi</h4>
+          <p>Membangun komunitas trader Indonesia yang paham analisis, bukan sekadar FOMO. Setiap konten dibuat untuk edukasi yang actionable dan berbasis data.</p>
+        </div>
+        <div class="info-block" style="border-left-color: var(--cyan);">
+          <h4>Beta Tester</h4>
+          <p>Aktif sebagai beta tester untuk beberapa platform web crypto dan tools analisis — pengalaman langsung dengan teknologi terbaru di industri.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-wrap">
+    <div class="section-label">Keahlian</div>
+    <h2 class="section-title">Core <span>Skills</span></h2>
+    <p class="section-sub">Seperangkat kemampuan analitis yang dibangun melalui praktik langsung, bukan teori semata.</p>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <span class="skill-icon">📊</span>
+        <h3>Technical Analysis</h3>
+        <p>Membaca candlestick, chart pattern, indikator teknikal seperti RSI, MACD, Moving Average untuk timing entry dan exit.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:88%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🏗️</span>
+        <h3>Market Structure</h3>
+        <p>Analisis BOS, CHoCH, swing high/low, order block, dan fair value gap untuk memahami arah pergerakan institusional.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:85%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🧠</span>
+        <h3>Trading Psychology</h3>
+        <p>Manajemen emosi, disiplin plan, menghindari FOMO dan revenge trading — fondasi yang sering diabaikan trader baru.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:80%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🎓</span>
+        <h3>Crypto Education</h3>
+        <p>Menyederhanakan konsep kompleks menjadi konten edukasi yang mudah dipahami oleh trader pemula maupun menengah.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:90%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🔬</span>
+        <h3>Beta Testing Web3</h3>
+        <p>Pengalaman testing platform crypto, DEX, dan tools analisis — memberikan feedback untuk pengembangan produk berbasis blockchain.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:75%"></div></div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🔗</span>
+        <h3>On-Chain Analysis</h3>
+        <p>Membaca data on-chain seperti whale movement, exchange flow, dan funding rate sebagai konfirmasi bias analisis teknikal.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET ANALYSIS / PORTFOLIO -->
+<section id="portfolio">
+  <div class="section-wrap">
+    <div class="section-label">Market Analysis</div>
+    <h2 class="section-title">Analisis <span>Terbaru</span></h2>
+    <p class="section-sub">Update mingguan: 1 analisis BTC, 1 analisis altcoin pilihan, dan 1 konten edukasi teknikal.</p>
+    <div class="analysis-grid">
+
+      <!-- BTC Analysis -->
+      <div class="analysis-card">
+        <div class="card-chart">
+          <div class="card-badge badge-bull">Bullish Bias</div>
+          <svg viewBox="0 0 280 90" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,70 L25,65 L50,55 L70,60 L90,45 L110,50 L130,35 L150,40 L170,25 L190,30 L210,15 L230,20 L250,10 L280,8" fill="none" stroke="#00e676" stroke-width="1.5"/>
+            <path d="M0,70 L25,65 L50,55 L70,60 L90,45 L110,50 L130,35 L150,40 L170,25 L190,30 L210,15 L230,20 L250,10 L280,8 L280,90 L0,90 Z" fill="rgba(0,230,118,0.08)"/>
+            <line x1="0" y1="50" x2="280" y2="50" stroke="#00d4ff" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.6"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-coin">BTC / USDT <span class="tag">4H Chart</span></div>
+          <p>BTC membentuk struktur Higher High dan Higher Low. Break of structure konfirmasi bullish continuation. Target berikutnya area $72K–$75K.</p>
+          <div class="card-meta">
+            <span class="meta-tag">Market Structure</span>
+            <span class="meta-tag">BOS Confirmed</span>
+            <span class="meta-tag">4H</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ETH Analysis -->
+      <div class="analysis-card">
+        <div class="card-chart">
+          <div class="card-badge badge-neutral">Watch Zone</div>
+          <svg viewBox="0 0 280 90" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,30 L30,35 L55,28 L75,40 L95,25 L115,38 L135,30 L155,42 L175,35 L195,50 L215,42 L235,55 L260,48 L280,52" fill="none" stroke="#00d4ff" stroke-width="1.5"/>
+            <path d="M0,30 L30,35 L55,28 L75,40 L95,25 L115,38 L135,30 L155,42 L175,35 L195,50 L215,42 L235,55 L260,48 L280,52 L280,90 L0,90 Z" fill="rgba(0,212,255,0.07)"/>
+            <line x1="0" y1="60" x2="280" y2="60" stroke="#ffbd2e" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-coin">ETH / USDT <span class="tag">1D Chart</span></div>
+          <p>ETH dalam fase konsolidasi di range $3,200–$3,700. Tunggu konfirmasi breakout sebelum entry. Premium zone di $3,750 untuk short scalp.</p>
+          <div class="card-meta">
+            <span class="meta-tag">Range Market</span>
+            <span class="meta-tag">OB Level</span>
+            <span class="meta-tag">1D</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Altcoin Analysis -->
+      <div class="analysis-card">
+        <div class="card-chart">
+          <div class="card-badge badge-bear">Bearish Risk</div>
+          <svg viewBox="0 0 280 90" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,15 L25,12 L45,18 L65,10 L90,22 L110,28 L130,22 L150,40 L170,35 L190,52 L210,48 L235,62 L255,58 L280,72" fill="none" stroke="#ff3d5a" stroke-width="1.5"/>
+            <path d="M0,15 L25,12 L45,18 L65,10 L90,22 L110,28 L130,22 L150,40 L170,35 L190,52 L210,48 L235,62 L255,58 L280,72 L280,90 L0,90 Z" fill="rgba(255,61,90,0.08)"/>
+            <line x1="0" y1="40" x2="280" y2="40" stroke="#ff3d5a" stroke-width="0.8" stroke-dasharray="3,3" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-coin">SOL / USDT <span class="tag">4H Chart</span></div>
+          <p>SOL menunjukkan tanda-tanda distribusi di area premium. CHoCH pada 4H mengindikasikan potensi koreksi ke area $160–$165 (Discount Zone).</p>
+          <div class="card-meta">
+            <span class="meta-tag">CHoCH Signal</span>
+            <span class="meta-tag">Discount Zone</span>
+            <span class="meta-tag">Smart Money</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEARN CRYPTO -->
+<section id="learn">
+  <div class="section-wrap">
+    <div class="section-label">Learn Crypto</div>
+    <h2 class="section-title">Edukasi <span>Teknikal</span></h2>
+    <p class="section-sub">Konten edukasi mingguan — dari dasar market structure hingga konsep smart money yang dipakai institusi.</p>
+    <div class="learn-grid">
+      <div class="learn-list">
+        <div class="learn-item active">
+          <span class="learn-num">01</span>
+          <div class="learn-text">
+            <h4>Apa Itu Market Structure?</h4>
+            <p>Dasar BOS, CHoCH, dan swing level</p>
+          </div>
+          <span class="learn-arrow">→</span>
+        </div>
+        <div class="learn-item">
+          <span class="learn-num">02</span>
+          <div class="learn-text">
+            <h4>Support & Resistance</h4>
+            <p>Cara identifikasi level kunci di chart</p>
+          </div>
+          <span class="learn-arrow">→</span>
+        </div>
+        <div class="learn-item">
+          <span class="learn-num">03</span>
+          <div class="learn-text">
+            <h4>Order Block & FVG</h4>
+            <p>Zona institusional dan fair value gap</p>
+          </div>
+          <span class="learn-arrow">→</span>
+        </div>
+        <div class="learn-item">
+          <span class="learn-num">04</span>
+          <div class="learn-text">
+            <h4>Multi Timeframe Analysis</h4>
+            <p>Cara baca chart dari HTF ke LTF</p>
+          </div>
+          <span class="learn-arrow">→</span>
+        </div>
+        <div class="learn-item">
+          <span class="learn-num">05</span>
+          <div class="learn-text">
+            <h4>Risk Management</h4>
+            <p>Cara hitung R:R dan position sizing</p>
+          </div>
+          <span class="learn-arrow">→</span>
+        </div>
+        <div class="learn-item">
+          <span class="learn-num">06</span>
+          <div class="learn-text">
+            <h4>Trading Psychology</h4>
+            <p>Mindset anti-FOMO dan disiplin eksekusi</p>
+          </div>
+          <span class="learn-arrow">→</span>
+        </div>
+      </div>
+
+      <div class="learn-preview">
+        <div class="preview-label">// Materi Pilihan</div>
+        <div class="preview-title">Apa Itu Market Structure & Kenapa Penting?</div>
+        <div class="preview-body">
+          Market structure adalah kerangka dasar untuk membaca "siapa yang sedang in control" di pasar — apakah buyer atau seller yang dominan. Dengan memahami Break of Structure (BOS) dan Change of Character (CHoCH), kamu bisa membaca arah bias pasar sebelum entry.
+          <br><br>
+          <strong style="color: var(--blue-bright)">BOS (Break of Structure)</strong> terjadi ketika harga berhasil menembus swing high/low sebelumnya — tanda trend continuation.
+          <br><br>
+          <strong style="color: var(--cyan)">CHoCH (Change of Character)</strong> adalah sinyal pertama bahwa trend mungkin berbalik arah — digunakan untuk early entry dengan konfirmasi.
+        </div>
+        <a href="#community" class="btn-primary" style="display:inline-block;font-size:10px;">Diskusi di Komunitas →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section id="community">
+  <div class="section-wrap">
+    <div class="section-label">Komunitas</div>
+    <h2 class="section-title">Join <span>Komunitas</span></h2>
+    <p class="section-sub">Bergabung dan diskusi bersama trader lain. Update analisis, edukasi, dan diskusi market setiap minggu.</p>
+    <div class="community-grid">
+      <div class="community-card">
+        <span class="cc-icon">✈️</span>
+        <h3>Telegram Channel</h3>
+        <p>Update analisis dan edukasi langsung ke notifikasi kamu. Gratis, no spam, hanya konten berkualitas.</p>
+        <a href="https://t.me/rafiadehanafi" class="comm-btn comm-tele" target="_blank">Join Telegram</a>
+      </div>
+      <div class="community-card">
+        <span class="cc-icon">🎮</span>
+        <h3>Discord Server</h3>
+        <p>Diskusi real-time, share chart, tanya analisis langsung, dan belajar bersama sesama crypto enthusiast.</p>
+        <a href="#" class="comm-btn comm-discord">Join Discord</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-wrap">
+    <div class="section-label">Kontak</div>
+    <h2 class="section-title">Get In <span>Touch</span></h2>
+    <p class="section-sub">Ada pertanyaan, kolaborasi, atau mau diskusi pasar? Reach out lewat channel berikut.</p>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <a href="mailto:rafi@email.com" class="contact-item">
+          <div class="contact-icon">✉️</div>
+          <div class="contact-item-text">
+            <span class="c-label">Email</span>
+            <span class="c-val">rafi@email.com</span>
+          </div>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+        </a>
+        <a href="https://t.me/rafiadehanafi" class="contact-item" target="_blank">
+          <div class="contact-icon">✈️</div>
+          <div class="contact-item-text">
+            <span class="c-label">Telegram</span>
+            <span class="c-val">@rafiadehanafi</span>
+          </div>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+        </a>
+        <a href="https://twitter.com/rafiadehanafi" class="contact-item" target="_blank">
+          <div class="contact-icon">🐦</div>
+          <div class="contact-item-text">
+            <span class="c-label">Twitter / X</span>
+            <span class="c-val">@rafiadehanafi</span>
+          </div>
+          <span style="color:var(--text-muted);font-size:12px">→</span>
+        </a>
+      </div>
+
+      <div class="schedule-box">
+        <h3>Jadwal Konten Mingguan</h3>
+        <p>Konten rutin setiap minggu — konsisten, terstruktur, dan actionable untuk level apapun.</p>
+        <div class="schedule-items">
+          <div class="sch-item">
+            <span class="sch-day">Senin</span>
+            <span class="sch-content">📊 Analisis BTC Weekly Outlook</span>
+          </div>
+          <div class="sch-item">
+            <span class="sch-day">Rabu</span>
+            <span class="sch-content">🎓 Edukasi Teknikal (Konten Baru)</span>
+          </div>
+          <div class="sch-item">
+            <span class="sch-day">Jumat</span>
+            <span class="sch-content">🔥 Analisis Altcoin Pilihan</span>
+          </div>
+          <div class="sch-item">
+            <span class="sch-day">Weekend</span>
+            <span class="sch-content">💬 Open Diskusi di Komunitas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-left">© 2024 Rafi Adehanafi — Crypto Market Analyst</div>
+  <div class="footer-right">Built with <span>analysis</span>, not predictions.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    setTimeout(() => {
+      ring.style.left = mx + 'px';
+      ring.style.top = my + 'px';
+    }, 80);
+  });
+
+  document.querySelectorAll('a, button, .skill-card, .analysis-card, .learn-item, .community-card, .tf').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '14px';
+      cursor.style.height = '14px';
+      cursor.style.background = '#00d4ff';
+      ring.style.width = '42px';
+      ring.style.height = '42px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '8px';
+      cursor.style.height = '8px';
+      cursor.style.background = '#1a8cff';
+      ring.style.width = '28px';
+      ring.style.height = '28px';
+    });
+  });
+
+  // Timeframe switcher
+  document.querySelectorAll('.tf').forEach(tf => {
+    tf.addEventListener('click', () => {
+      document.querySelectorAll('.tf').forEach(t => t.classList.remove('active'));
+      tf.classList.add('active');
+    });
+  });
+
+  // Scroll animations
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.skill-card, .analysis-card, .learn-item, .community-card, .contact-item, .info-block').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    obs.observe(el);
+  });
+
+  // Nav active state
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = s.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--blue-bright)' : '';
+    });
+  });
+</script>
+</body>
+</html>
